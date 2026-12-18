@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mega Players Auction | వేలం పాట</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Noto Sans Telugu -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+Telugu:wght@500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Telugu', sans-serif;
+            background: radial-gradient(circle at top, #132a5e 0%, #0a1128 60%, #050914 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .stadium-glow {
+            box-shadow: 0 0 40px rgba(251, 191, 36, 0.16), inset 0 0 20px rgba(251, 191, 36, 0.05);
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(180deg, #fde047 0%, #fbbf24 55%, #b45309 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gold-border {
+            border: 1px solid rgba(251, 191, 36, 0.4);
+        }
+
+        .card-glass {
+            background: rgba(13, 21, 48, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes pulseUrgent {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(239, 68, 68, 0.7); }
+            50% { transform: scale(1.05); box-shadow: 0 0 35px rgba(239, 68, 68, 1); }
+        }
+
+        .timer-urgent {
+            animation: pulseUrgent 0.75s infinite;
+            border-color: #ef4444 !important;
+            color: #fca5a5 !important;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0a1128; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #fbbf24; }
+    </style>
+</head>
+<body class="pb-14">
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Custom Password / PIN Modal -->
+    <div id="passwordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="card-glass gold-border rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div>
+                    <h3 id="pwdModalTitle" class="text-lg font-black text-white">Enter Password</h3>
+                    <p id="pwdModalSubtitle" class="text-xs text-slate-400">Verify identity to continue</p>
+                </div>
+            </div>
+            <input type="password" id="pwdModalInput" inputmode="numeric" placeholder="Enter Password..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-center text-xl font-black tracking-widest text-amber-400 focus:outline-none focus:border-amber-400 mb-4">
+            <div class="flex gap-2">
+                <button onclick="closePasswordModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition">Cancel</button>
+                <button onclick="submitPasswordModal()" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm transition">Verify & Unlock</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="card-glass gold-border rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h3 id="confirmTitle" class="text-xl font-bold text-amber-400 mb-2">Confirm Action</h3>
+            <p id="confirmMessage" class="text-slate-300 text-sm mb-6">Are you sure?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition">Cancel</button>
+                <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold transition">Yes, Proceed</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Header & Direct WhatsApp Share -->
+    <header class="border-b border-amber-400/20 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/20">
+                    <i class="fa-solid fa-gavel text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-black tracking-tight gold-gradient-text uppercase leading-none">
+                        Mega Players Auction
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-amber-200/80 font-semibold mt-0.5">
+                        వేలం పాట • Prize: ₹3,000 • Admin: Kiran
+                    </p>
+                </div>
+            </div>
+
+            <!-- Live Watching Number Badge & Online Room Controls -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Live Watching Counter Button -->
+                <button onclick="openViewersModal()" class="px-3 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/50 text-rose-200 text-xs font-black flex items-center gap-2 shadow-lg transition" title="View Live Online Watchers">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                    <i class="fa-solid fa-eye text-rose-400"></i>
+                    <span>WATCHING: <span id="headerWatchingCount" class="text-amber-300 text-sm">1</span></span>
+                </button>
+
+                <!-- Room Code & Invite Button -->
+                <button onclick="openRoomModal()" class="px-3 py-2 rounded-xl bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-500/50 text-indigo-200 text-xs font-bold flex items-center gap-1.5 transition" title="Change Online Room or Invite">
+                    <i class="fa-solid fa-wifi text-amber-400" id="onlineStatusIcon"></i>
+                    <span>Room: <strong id="headerRoomCode" class="text-amber-300">DEC20-AUCTION</strong></span>
+                    <span id="headerSyncBadge" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-black uppercase">CONNECTING</span>
+                </button>
+
+                <button onclick="copySummaryToClipboard()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition" title="Copy Teams Summary">
+                    <i class="fa-solid fa-copy text-sm text-amber-400"></i>
+                    <span>Copy List</span>
+                </button>
+                <button onclick="openWhatsAppLiveUpdate()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-1.5 transition" title="Share Live Bid Update on WhatsApp">
+                    <i class="fa-brands fa-whatsapp text-sm text-emerald-400"></i>
+                    <span>Live Update</span>
+                </button>
+                <button onclick="openWhatsAppAllTeams()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-green-500 hover:from-emerald-500 hover:to-green-400 text-white text-xs sm:text-sm font-black flex items-center gap-2 shadow-lg shadow-emerald-950 transition">
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span>Open WhatsApp</span>
+                </button>
+                <button onclick="toggleSound()" id="soundToggleBtn" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-400 text-xs transition" title="Toggle Sound">
+                    <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Role Login & Switcher Bar -->
+        <div class="bg-slate-900/95 border-t border-slate-800/80">
+            <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="text-slate-400 font-semibold">Active Role:</span>
+                    <span id="currentRoleBadge" class="px-2.5 py-1 rounded-lg font-black bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                        Viewer Mode (Admin Locked)
+                    </span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] text-slate-400 mr-1 hidden sm:inline">Switch / Login:</span>
+                    <button onclick="toggleAdminLock()" id="adminLockToggleBtn" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-amber-900/50 text-amber-300 border border-amber-500/40 transition">
+                        <i class="fa-solid fa-lock mr-1"></i>Admin Locked
+                    </button>
+                    <button onclick="requestRoleSwitch('giri')" id="roleBtn_giri" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-rose-900/60 text-rose-300 border border-rose-500/30 transition">
+                        <i class="fa-solid fa-key mr-1"></i>Unlock Giri
+                    </button>
+                    <button onclick="requestRoleSwitch('kartik')" id="roleBtn_kartik" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-blue-900/60 text-blue-300 border border-blue-500/30 transition">
+                        <i class="fa-solid fa-key mr-1"></i>Unlock Kartik
+                    </button>
+                    <button onclick="requestRoleSwitch('sai')" id="roleBtn_sai" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-500/30 transition">
+                        <i class="fa-solid fa-key mr-1"></i>Unlock Sai
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Live Viewers / Watching Number Modal -->
+    <div id="viewersModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="card-glass gold-border rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400">
+                        <i class="fa-solid fa-eye"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-black text-white">Live Watching (<span id="modalWatchingCount" class="text-amber-400">1</span>)</h3>
+                        <p class="text-xs text-slate-400">Online players & spectators in this room</p>
+                    </div>
+                </div>
+                <button onclick="closeViewersModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Set Viewer Name -->
+            <div class="mt-4">
+                <label class="text-xs font-bold text-slate-300 block mb-1.5">Your Display Name (Shows in Watching List):</label>
+                <div class="flex gap-2">
+                    <input type="text" id="viewerNameInput" placeholder="Enter your name..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                    <button onclick="updateMyViewerName()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition">
+                        Update
+                    </button>
+                </div>
+            </div>
+
+            <!-- Online Viewers List -->
+            <div class="mt-4">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">Connected Right Now:</span>
+                <div id="onlineViewersList" class="max-h-56 overflow-y-auto space-y-1.5 pr-1"></div>
+            </div>
+
+            <div class="mt-5 flex gap-2">
+                <button onclick="shareRoomInviteWhatsApp()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-brands fa-whatsapp text-sm"></i> Invite Players to Watch
+                </button>
+                <button onclick="closeViewersModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Room Code & Invite Modal -->
+    <div id="roomModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="card-glass gold-border rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400">
+                        <i class="fa-solid fa-tower-broadcast"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-black text-white">Online Live Auction Room</h3>
+                        <p id="websocketConnectionStatus" class="text-xs text-emerald-400 font-semibold">Connecting to live server...</p>
+                    </div>
+                </div>
+                <button onclick="closeRoomModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="mt-4 space-y-3">
+                <div>
+                    <label class="text-xs font-bold text-slate-300 block mb-1">Active Room Code (Share same code with all):</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="roomCodeInput" value="DEC20-AUCTION" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-black uppercase tracking-wider text-amber-400 focus:outline-none focus:border-amber-400">
+                        <button onclick="joinCustomRoom()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition">
+                            Join Room
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2 space-y-2">
+                    <label class="text-xs font-bold text-slate-300 block">WebSocket Server URL (Online mode):</label>
+                    <input id="wsServerUrlInput" type="url" placeholder="wss://your-server.example.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
+                    <button onclick="connectWebSocket()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs">Connect Live Server</button>
+                    <p class="text-[10px] text-slate-500">Server URL once configured is saved on this device. Offline mode works without it.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-2">
+                    <button onclick="copyRoomInvite()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-solid fa-link"></i> Copy Room Invite
+                    </button>
+                    <button onclick="shareRoomInviteWhatsApp()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp Invite
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 pt-5 space-y-6">
+
+        <!-- Top 3 Captains Purse Overview -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4" id="captainsCardsContainer"></section>
+
+        <!-- Center Arena: Live Auction Stage (Left) & Kiran's Player Pool (Right) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left 7 Cols: Live Auction Stage & 1-Minute Timer -->
+            <div class="lg:col-span-7 space-y-5">
+                <div class="card-glass gold-border stadium-glow rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+                    <!-- Stage Top Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+                            <span class="text-xs font-black uppercase tracking-wider text-amber-400">Live Auction Stage • 1 Min Timer</span>
+                            <span onclick="openViewersModal()" class="cursor-pointer ml-1 px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[11px] font-black inline-flex items-center gap-1">
+                                <i class="fa-solid fa-eye text-[10px]"></i> <span id="stageWatchingCount">1</span> Watching
+                            </span>
+                        </div>
+                        <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer bg-slate-950/80 px-2.5 py-1 rounded-lg border border-slate-800">
+                            <input type="checkbox" id="autoResetTimerCheckbox" checked class="accent-amber-500 rounded">
+                            <span>Reset 01:00 on new bid</span>
+                        </label>
+                    </div>
+
+                    <!-- 1-Minute Countdown Clock & Admin Draw Controls -->
+                    <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-950/85 border border-slate-800 rounded-2xl p-4">
+                        <div class="flex items-center gap-4">
+                            <div id="timerDisplayBox" class="w-24 h-20 rounded-2xl bg-slate-900 border-2 border-amber-400/50 flex flex-col items-center justify-center transition-all">
+                                <span id="timerText" class="text-3xl font-black tracking-tight text-amber-400">01:00</span>
+                                <span class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">1 MIN CLOCK</span>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-extrabold text-white">Bidding Countdown</h3>
+                                <p class="text-xs text-slate-400">60s per player • Audio alert last 10s</p>
+                                <div id="adminTimerControls" class="flex items-center gap-1.5 mt-2">
+                                    <button onclick="adminStartTimer()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-1 transition">
+                                        <i class="fa-solid fa-play"></i> Start
+                                    </button>
+                                    <button onclick="adminPauseTimer()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center gap-1 transition">
+                                        <i class="fa-solid fa-pause"></i> Pause
+                                    </button>
+                                    <button onclick="adminResetTimer()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs flex items-center gap-1 transition">
+                                        <i class="fa-solid fa-rotate-right"></i> 1:00
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kiran (Admin) Player Selection Controls -->
+                        <div id="adminDrawControls" class="flex sm:flex-col gap-2 w-full sm:w-auto">
+                            <button onclick="drawRandomPlayer()" class="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition">
+                                <i class="fa-solid fa-shuffle"></i>
+                                <span>Random Player</span>
+                            </button>
+                            <button onclick="drawNextSequentialPlayer()" class="flex-1 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition">
+                                <i class="fa-solid fa-forward-step"></i>
+                                <span>Next Player</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Active Player & Captain Bidding Panel -->
+                    <div id="activeStageContent" class="mt-5"></div>
+                </div>
+            </div>
+
+            <!-- Right 5 Cols: Kiran (Admin) 31-Player Selection List -->
+            <div class="lg:col-span-5 hidden" id="adminPlayerPanel">
+                <div class="card-glass rounded-3xl p-5 border border-slate-800 flex flex-col h-full max-h-[780px]">
+                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                                <i class="fa-solid fa-list-check text-amber-400"></i>
+                                <span>Admin Kiran: Player Selection (<span id="totalPlayersCount">42</span>)</span>
+                            </h2>
+                            <p class="text-xs text-slate-400">BAT 8 • BOWL 11 • ALL ROUNDERS 23 = TOTAL 42</p>
+                        </div>
+                        <button onclick="promptResetAuction()" class="px-2.5 py-1.5 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-800/60 text-red-300 text-xs font-bold transition" title="Reset All Data">
+                            <i class="fa-solid fa-rotate-left"></i> Reset
+                        </button>
+                    </div>
+
+                    <!-- Filter Tabs -->
+                    <div class="grid grid-cols-4 gap-1 bg-slate-950/90 p-1 rounded-xl mt-3 border border-slate-800">
+                        <button onclick="setPlayerFilter('available')" id="tabAvailable" class="py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 transition">
+                            Watching (<span id="countAvailable">0</span>)
+                        </button>
+                        <button onclick="setPlayerFilter('all')" id="tabAll" class="py-1.5 px-1.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">
+                            All (<span id="countAll">0</span>)
+                        </button>
+                        <button onclick="setPlayerFilter('unsold')" id="tabUnsold" class="py-1.5 px-1.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">
+                            Unsold (<span id="countUnsold">0</span>)
+                        </button>
+                        <button onclick="setPlayerFilter('sold')" id="tabSold" class="py-1.5 px-1.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">
+                            Sold (<span id="countSold">0</span>)
+                        </button>
+                    </div>
+
+                    <!-- Search & Add New Player to Watching List -->
+                    <div class="mt-3 flex gap-2">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                            <input type="text" id="playerSearchInput" oninput="renderPlayerList()" placeholder="Search watching list or #number..." class="w-full bg-slate-900/90 border border-slate-700 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                        </div>
+                        <button onclick="toggleAddPlayerForm()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-1 transition">
+                            <i class="fa-solid fa-user-plus"></i> Add Player
+                        </button>
+                    </div>
+
+                    <!-- Add Player Form -->
+                    <div id="addPlayerForm" class="mt-3 p-3 rounded-xl bg-slate-900 border border-amber-400/30">
+                        <div class="flex gap-2">
+                            <input type="text" id="newPlayerName" onkeydown="if(event.key==='Enter') addNewPlayer()" placeholder="Enter player name..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400">
+                            <select id="newPlayerBasePrice" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-400 font-bold">
+                                <option value="0">₹0</option>
+                                <option value="50" selected>₹50</option>
+                                <option value="100">₹100</option>
+                                <option value="200">₹200</option>
+                                <option value="300">₹300</option>
+                                <option value="500">₹500</option>
+                            </select>
+                            <button onclick="addNewPlayer()" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs">Save</button>
+                        </div>
+                    </div>
+
+                    <!-- Unsold Re-auction Banner -->
+                    <div id="unsoldActionBanner" class="hidden mt-3 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-2">
+                        <span class="text-xs text-amber-200 font-medium">Move all Unsold back to <b>₹0</b>?</span>
+                        <button onclick="moveUnsoldToAvailableAtZero()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs whitespace-nowrap">
+                            Reset Unsold to ₹0
+                        </button>
+                    </div>
+
+                    <!-- Scrollable Player Pool -->
+                    <div id="playerListContainer" class="mt-3 flex-1 overflow-y-auto space-y-2 pr-1"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Section: 3 Teams Bought Players Lists + Individual WhatsApp Share -->
+        <section class="pt-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 class="text-xl font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-trophy text-amber-400"></i>
+                    <span>Bought Players Squads (3 Teams)</span>
+                </h2>
+                <button onclick="openWhatsAppAllTeams()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                    <span>Send All Squads to WhatsApp</span>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="squadsGridContainer"></div>
+        </section>
+
+    </main>
+
+    <!-- WebSocket client is initialized by the main app script. No external database SDK required. -->
+    <script>
+        // ==========================================
+        // 1. TOURNAMENT DATA & PASSWORDS
+        // ==========================================
+        const INITIAL_PLAYERS = [
+            {name:"Karthik", category:"BAT"}, {name:"Uday", category:"BAT"},
+            {name:"Hemanth", category:"BAT"}, {name:"Jaya Kumar", category:"BAT"},
+            {name:"Durga", category:"BAT"}, {name:"Devandra", category:"BAT"},
+            {name:"Vishnnu", category:"BAT"}, {name:"Sai Durga", category:"BAT"},
+
+            {name:"Manoj", category:"BOWL"}, {name:"Bharath Oomi", category:"BOWL"},
+            {name:"Daya", category:"BOWL"}, {name:"Uday Kumar Mari", category:"BOWL"},
+            {name:"Jyothi Kareem", category:"BOWL"}, {name:"Charan", category:"BOWL"},
+            {name:"Naveen", category:"BOWL"}, {name:"Sandeep", category:"BOWL"},
+            {name:"BAvadeep", category:"BOWL"}, {name:"Raju", category:"BOWL"},
+            {name:"Surya", category:"BOWL"},
+
+            {name:"Himesh", category:"ALL ROUNDER"}, {name:"Kiran Kumar B", category:"ALL ROUNDER"},
+            {name:"Mahesh", category:"ALL ROUNDER"}, {name:"Prudhvi", category:"ALL ROUNDER"},
+            {name:"Nabi", category:"ALL ROUNDER"}, {name:"Rohith", category:"ALL ROUNDER"},
+            {name:"Harsha", category:"ALL ROUNDER"}, {name:"Reethu", category:"ALL ROUNDER"},
+            {name:"Kishore", category:"ALL ROUNDER"}, {name:"Girish", category:"ALL ROUNDER"},
+            {name:"Tejovanth", category:"ALL ROUNDER"}, {name:"Kiran M Thala", category:"ALL ROUNDER"},
+            {name:"Kiran Kumar K", category:"ALL ROUNDER"}, {name:"Balaji", category:"ALL ROUNDER"},
+            {name:"Shareef", category:"ALL ROUNDER"}, {name:"Ajith", category:"ALL ROUNDER"},
+            {name:"Ranjith", category:"ALL ROUNDER"}, {name:"Naveen", category:"ALL ROUNDER"},
+            {name:"Sanjay", category:"ALL ROUNDER"}, {name:"Bharath", category:"ALL ROUNDER"},
+            {name:"Venu", category:"ALL ROUNDER"}, {name:"Reddy", category:"ALL ROUNDER"},
+            {name:"Loki", category:"ALL ROUNDER"}
+        ];
+        const ADMIN_PASSWORD = '56';
+
+        const CAPTAIN_PASSWORDS = {
+            giri: '1',
+            kartik: '2',
+            sai: '3'
+        };
+
+        const INITIAL_CAPTAINS = [
+            {
+                id: 'giri',
+                name: 'GIRI',
+                teamTitle: 'Team 1 • Captain Giri',
+                purse: 1000,
+                initialPurse: 1000,
+                gradient: 'from-rose-600 to-red-800',
+                badgeBg: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+                btnClass: 'bg-rose-600 hover:bg-rose-500 text-white',
+                borderAccent: 'border-rose-500/40'
+            },
+            {
+                id: 'kartik',
+                name: 'KARTIK',
+                teamTitle: 'Team 2 • Captain Kartik',
+                purse: 1000,
+                initialPurse: 1000,
+                gradient: 'from-blue-600 to-indigo-800',
+                badgeBg: 'bg-blue-500/20 text-blue-300 border-blue-500/40',
+                btnClass: 'bg-blue-600 hover:bg-blue-500 text-white',
+                borderAccent: 'border-blue-500/40'
+            },
+            {
+                id: 'sai',
+                name: 'SAI',
+                teamTitle: 'Team 3 • Captain Sai',
+                purse: 1000,
+                initialPurse: 1000,
+                gradient: 'from-emerald-600 to-teal-800',
+                badgeBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+                btnClass: 'bg-emerald-600 hover:bg-emerald-500 text-white',
+                borderAccent: 'border-emerald-500/40'
+            }
+        ];
+
+        const urlParams = new URLSearchParams(window.location.search);
+        let currentRoomCode = (urlParams.get('room') || 'DEC20-AUCTION').toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'DEC20-AUCTION';
+        const SESSION_ID = 'viewer_' + Math.random().toString(36).substring(2, 10);
+        let myViewerName = 'Player #' + Math.floor(100 + Math.random() * 900);
+        let onlineViewers = {};
+
+        let state = {
+            captains: JSON.parse(JSON.stringify(INITIAL_CAPTAINS)),
+            players: [],
+            activePlayerId: null,
+            currentBid: 0,
+            highestBidderId: null,
+            bidHistory: [],
+            filterTab: 'available',
+            soundEnabled: true,
+            timerEndsAt: null,
+            timerRemaining: 60,
+            timerRunning: false
+        };
+
+        // Session state (per tab/device)
+        let currentRole = 'viewer';
+        let isAdminUnlocked = false;
+        let unlockedCaptainsInSession = { giri: false, kartik: false, sai: false };
+
+        // Timer variables
+        let timeLeft = 60;
+        let timerInterval = null;
+        let isTimerRunning = false;
+
+        // WebSocket multiplayer + offline local storage (no Firebase)
+        let auctionSocket = null;
+        let heartbeatInterval = null;
+        let isApplyingRemoteUpdate = false;
+        let isOnlineMode = false;
+        let reconnectTimer = null;
+        let pendingSocketRoom = null;
+        const LOCAL_KEY_PREFIX = 'megaAuctionRoom_';
+        let wsServerUrl = localStorage.getItem('megaAuctionWsUrl') || '';
+
+        function createDefaultPlayers() {
+            return INITIAL_PLAYERS.map((item, idx) => ({
+                id: 'p_' + (idx + 1), watchNum: idx + 1, name: item.name,
+                category: item.category, basePrice: 50, status: 'available',
+                soldTo: null, soldPrice: 0
+            }));
+        }
+        function ensurePlayerWatchNumbers(playersList) {
+            return playersList.map((p, idx) => ({ ...p, watchNum: p.watchNum || (idx + 1) }));
+        }
+        function localKey(room = currentRoomCode) { return LOCAL_KEY_PREFIX + room; }
+        function loadState() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(localKey()) || 'null');
+                if (saved && Array.isArray(saved.players) && Array.isArray(saved.captains)) {
+                    state = { ...state, ...saved };
+                    state.players = ensurePlayerWatchNumbers(saved.players);
+                    timeLeft = Number(saved.timerRemaining ?? 60);
+                    isTimerRunning = false;
+                } else {
+                    state.players = createDefaultPlayers();
+                }
+            } catch (e) {
+                console.warn('Local auction data could not be loaded', e);
+                state.players = createDefaultPlayers();
+            }
+        }
+        async function saveState() {
+            if (isApplyingRemoteUpdate) return;
+            const payload = {
+                captains: state.captains, players: state.players,
+                activePlayerId: state.activePlayerId, currentBid: state.currentBid,
+                highestBidderId: state.highestBidderId, bidHistory: state.bidHistory,
+                timerEndTime: state.timerEndTime || null, timerRemaining: timeLeft,
+                timerRunning: isTimerRunning, updatedAt: Date.now()
+            };
+            try { localStorage.setItem(localKey(), JSON.stringify(payload)); }
+            catch (e) { showToast('Local save failed: device storage full', 'error'); }
+            if (auctionSocket && auctionSocket.readyState === WebSocket.OPEN && isOnlineMode) {
+                auctionSocket.send(JSON.stringify({ type: 'state:update', room: currentRoomCode, state: payload }));
+            }
+        }
+        function updateConnectionStatus(msg, connected) {
+            const statusEl = document.getElementById('websocketConnectionStatus');
+            const iconEl = document.getElementById('onlineStatusIcon');
+            const badgeEl = document.getElementById('headerSyncBadge');
+            if (statusEl) { statusEl.textContent = msg; statusEl.className = connected ? 'text-xs text-emerald-400 font-semibold' : 'text-xs text-red-400 font-semibold'; }
+            if (iconEl) iconEl.className = connected ? 'fa-solid fa-wifi text-emerald-400' : 'fa-solid fa-triangle-exclamation text-red-400';
+            if (badgeEl) {
+                badgeEl.textContent = connected ? 'LIVE SYNC' : 'OFFLINE';
+                badgeEl.className = connected
+                    ? 'px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-black uppercase'
+                    : 'px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/40 text-[10px] font-black uppercase';
+            }
+        }
+        function applyRemoteState(data) {
+            if (!data) return;
+            isApplyingRemoteUpdate = true;
+            if (data.captains) state.captains = data.captains;
+            if (Array.isArray(data.players)) state.players = ensurePlayerWatchNumbers(data.players);
+            state.activePlayerId = data.activePlayerId || null;
+            state.currentBid = Number(data.currentBid || 0);
+            state.highestBidderId = data.highestBidderId || null;
+            state.bidHistory = data.bidHistory || [];
+            state.timerEndTime = data.timerEndTime || null;
+            if (data.timerRunning && state.timerEndTime) {
+                timeLeft = Math.max(0, Math.ceil((state.timerEndTime - Date.now()) / 1000));
+                if (timeLeft > 0 && !isTimerRunning) startTimer(true);
+            } else {
+                if (isTimerRunning) pauseTimer(true);
+                timeLeft = Number(data.timerRemaining ?? 60);
+            }
+            try { localStorage.setItem(localKey(), JSON.stringify(data)); } catch (_) {}
+            renderAll();
+            isApplyingRemoteUpdate = false;
+        }
+        function subscribeToRoom(roomCode) {
+            document.getElementById('headerRoomCode').textContent = roomCode;
+            document.getElementById('roomCodeInput').value = roomCode;
+            if (!auctionSocket || auctionSocket.readyState !== WebSocket.OPEN) {
+                updateConnectionStatus('Offline / Local Only • Saved on this device', false);
+                return;
+            }
+            auctionSocket.send(JSON.stringify({ type: 'room:join', room: roomCode, sessionId: SESSION_ID, name: myViewerName, role: currentRole }));
+            updateConnectionStatus('Connecting to live room…', false);
+        }
+        function connectWebSocket() {
+            const field = document.getElementById('wsServerUrlInput');
+            const url = (field ? field.value : wsServerUrl).trim();
+            if (!/^wss?:\/\/.+/i.test(url)) {
+                showToast('Enter your WebSocket server URL (wss://...)', 'error'); return;
+            }
+            wsServerUrl = url;
+            localStorage.setItem('megaAuctionWsUrl', url);
+            if (auctionSocket) { try { auctionSocket.close(); } catch (_) {} }
+            try {
+                auctionSocket = new WebSocket(url);
+                auctionSocket.onopen = () => {
+                    isOnlineMode = true;
+                    updateConnectionStatus('Connected • Joining room…', false);
+                    subscribeToRoom(currentRoomCode);
+                    if (heartbeatInterval) clearInterval(heartbeatInterval);
+                    heartbeatInterval = setInterval(sendHeartbeat, 10000);
+                };
+                auctionSocket.onmessage = (event) => {
+                    let msg; try { msg = JSON.parse(event.data); } catch (_) { return; }
+                    if (msg.type === 'room:state') {
+                        if (msg.state) applyRemoteState(msg.state);
+                        else saveState();
+                        updateConnectionStatus('LIVE SYNC • Room: ' + currentRoomCode, true);
+                    } else if (msg.type === 'state:update') {
+                        if (msg.sessionId !== SESSION_ID) applyRemoteState(msg.state);
+                    } else if (msg.type === 'presence:list') {
+                        onlineViewers = {};
+                        (msg.viewers || []).forEach(v => onlineViewers[v.sessionId] = v);
+                        renderWatchingCountAndList();
+                    } else if (msg.type === 'presence:update') {
+                        onlineViewers[msg.viewer.sessionId] = msg.viewer;
+                        renderWatchingCountAndList();
+                    } else if (msg.type === 'error') {
+                        showToast(msg.message || 'Server error', 'error');
+                    }
+                };
+                auctionSocket.onerror = () => updateConnectionStatus('Server connection error • Offline mode available', false);
+                auctionSocket.onclose = () => {
+                    isOnlineMode = false;
+                    if (heartbeatInterval) clearInterval(heartbeatInterval);
+                    updateConnectionStatus('Offline / Local Only • Saved on this device', false);
+                };
+            } catch (e) {
+                isOnlineMode = false;
+                updateConnectionStatus('Offline / Local Only', false);
+                showToast('Could not connect to WebSocket server', 'error');
+            }
+        }
+        function sendHeartbeat() {
+            if (auctionSocket && auctionSocket.readyState === WebSocket.OPEN) {
+                const roleLabel = isAdminUnlocked ? 'Admin (Kiran)' :
+                    (['giri', 'kartik', 'sai'].includes(currentRole) ? `Captain ${currentRole.toUpperCase()}` : 'Watching');
+                auctionSocket.send(JSON.stringify({ type: 'presence:heartbeat', room: currentRoomCode,
+                    sessionId: SESSION_ID, name: myViewerName, role: roleLabel, lastSeen: Date.now() }));
+            }
+        }
+        function openViewersModal() {
+            document.getElementById('viewerNameInput').value = myViewerName;
+            renderWatchingCountAndList();
+            const modal = document.getElementById('viewersModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+        function closeViewersModal() {
+            const modal = document.getElementById('viewersModal'); modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+        function updateMyViewerName() {
+            const val = document.getElementById('viewerNameInput').value.trim();
+            if (!val) { showToast('Enter a display name first.', 'error'); return; }
+            myViewerName = val;
+            sendHeartbeat();
+            showToast(`Display name updated to "${myViewerName}"`, 'success');
+        }
+        function openRoomModal() {
+            document.getElementById('roomCodeInput').value = currentRoomCode;
+            const wsField = document.getElementById('wsServerUrlInput');
+            if (wsField) wsField.value = wsServerUrl;
+            const modal = document.getElementById('roomModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+        function closeRoomModal() {
+            const modal = document.getElementById('roomModal'); modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+        function joinCustomRoom() {
+            const raw = document.getElementById('roomCodeInput').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+            if (!raw) { showToast('Enter a valid Room Code.', 'error'); return; }
+            currentRoomCode = raw;
+            loadState();
+            renderAll();
+            if (auctionSocket && auctionSocket.readyState === WebSocket.OPEN) subscribeToRoom(currentRoomCode);
+            closeRoomModal();
+            showToast(`Joined Room: ${currentRoomCode}`, 'success');
+        }
+        function buildRoomInviteText() {
+            const shareUrl = new URL(window.location.href); shareUrl.searchParams.set('room', currentRoomCode);
+            return `🏏 *LIVE MEGA PLAYERS AUCTION - JOIN ONLINE!* 🔥\n\n👑 Captains: *Giri, Kartik, Sai*\n💰 Prize: *₹3,000* | Purse: *₹1,000* per team\n🔑 *Live Room Code:* ${currentRoomCode}\n👀 Join live & watch bidding:\n${shareUrl.toString()}`;
+        }
+        function copyRoomInvite() {
+            const text = buildRoomInviteText();
+            const textarea = document.createElement('textarea'); textarea.value = text;
+            textarea.style.position = 'fixed'; textarea.style.opacity = '0'; document.body.appendChild(textarea);
+            textarea.select();
+            try { document.execCommand('copy'); showToast('Room Invite & Link copied!', 'success'); }
+            catch (e) { showToast('Could not copy invite.', 'error'); }
+            document.body.removeChild(textarea);
+        }
+        function shareRoomInviteWhatsApp() { launchWhatsApp(buildRoomInviteText()); }
+
+        function renderWatchingCountAndList() {
+            const viewersArr = Object.values(onlineViewers);
+            const count = Math.max(1, viewersArr.length);
+
+            const hCount = document.getElementById('headerWatchingCount');
+            const sCount = document.getElementById('stageWatchingCount');
+            const mCount = document.getElementById('modalWatchingCount');
+            if (hCount) hCount.textContent = count;
+            if (sCount) sCount.textContent = count;
+            if (mCount) mCount.textContent = count;
+
+            const listEl = document.getElementById('onlineViewersList');
+            if (!listEl) return;
+
+            if (viewersArr.length === 0) {
+                listEl.innerHTML = `<div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 flex items-center justify-between">
+                    <span><i class="fa-solid fa-circle text-emerald-400 text-[8px] mr-2"></i>${myViewerName} (You)</span>
+                    <span class="text-[10px] text-amber-400 font-bold">Online</span>
+                </div>`;
+                return;
+            }
+
+            listEl.innerHTML = viewersArr.map((v, idx) => {
+                const isMe = v.sessionId === SESSION_ID;
+                return `
+                    <div class="p-2.5 rounded-xl bg-slate-900/95 border ${isMe ? 'border-amber-400/50' : 'border-slate-800'} flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-[11px] font-black text-slate-500">#${idx + 1}</span>
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                            <span class="font-bold text-white truncate">${v.name} ${isMe ? '(You)' : ''}</span>
+                        </div>
+                        <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-amber-300 shrink-0">${v.role || 'Watching'}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 4. 1-MINUTE (60s) SYNCHRONIZED TIMER LOGIC
+        // ==========================================
+        function adminStartTimer() {
+            requireAdmin(() => startTimer(false));
+        }
+
+        function adminPauseTimer() {
+            requireAdmin(() => pauseTimer(false));
+        }
+
+        function adminResetTimer() {
+            requireAdmin(() => resetTimer(false));
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeLeft / 60);
+            const secs = timeLeft % 60;
+            const timerText = document.getElementById('timerText');
+            const timerBox = document.getElementById('timerDisplayBox');
+            if (timerText) {
+                timerText.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+            if (timerBox) {
+                if (timeLeft <= 10 && timeLeft > 0 && isTimerRunning) {
+                    timerBox.classList.add('timer-urgent');
+                } else {
+                    timerBox.classList.remove('timer-urgent');
+                }
+            }
+        }
+
+        function startTimer(fromRemote = false) {
+            if (isTimerRunning) return;
+            if (timeLeft <= 0) timeLeft = 60;
+            isTimerRunning = true;
+            if (!fromRemote) {
+                state.timerRunning = true;
+                state.timerEndTime = Date.now() + (timeLeft * 1000);
+                saveState();
+            }
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                if (state.timerEndTime) {
+                    timeLeft = Math.max(0, Math.ceil((state.timerEndTime - Date.now()) / 1000));
+                } else {
+                    timeLeft = Math.max(0, timeLeft - 1);
+                }
+                updateTimerDisplay();
+
+                if (timeLeft <= 10 && timeLeft > 0) {
+                    playSound('tick');
+                }
+                if (timeLeft <= 0) {
+                    pauseTimer(fromRemote);
+                    playSound('timeup');
+                    showToast("⏰ 1 Minute Time Up! Admin Kiran can mark SOLD or UNSOLD.", "error");
+                }
+            }, 1000);
+        }
+
+        function pauseTimer(fromRemote = false) {
+            isTimerRunning = false;
+            clearInterval(timerInterval);
+            updateTimerDisplay();
+            if (!fromRemote) {
+                state.timerRunning = false;
+                state.timerEndTime = null;
+                state.timerRemaining = timeLeft;
+                saveState();
+            }
+        }
+
+        function resetTimer(autoStart = false) {
+            pauseTimer(true);
+            timeLeft = 60;
+            updateTimerDisplay();
+            if (autoStart) {
+                startTimer(false);
+            } else {
+                state.timerRunning = false;
+                state.timerEndTime = null;
+                state.timerRemaining = 60;
+                saveState();
+            }
+        }
+
+        // ==========================================
+        // 2. WEB AUDIO API SOUND EFFECTS (No External Files)
+        // ==========================================
+        let audioCtx = null;
+        function playTone(freq, type = 'sine', duration = 0.12, delay = 0) {
+            if (!state.soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        function playSound(effect) {
+            if (effect === 'bid') {
+                playTone(587.33, 'triangle', 0.12, 0);
+            } else if (effect === 'sold') {
+                playTone(523.25, 'triangle', 0.14, 0);
+                playTone(659.25, 'triangle', 0.14, 0.11);
+                playTone(783.99, 'triangle', 0.25, 0.22);
+            } else if (effect === 'unsold') {
+                playTone(220, 'sawtooth', 0.22, 0);
+            } else if (effect === 'tick') {
+                playTone(880, 'sine', 0.06, 0);
+            } else if (effect === 'timeup') {
+                playTone(300, 'square', 0.35, 0);
+            }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            saveState();
+            document.getElementById('soundIcon').className = state.soundEnabled
+                ? 'fa-solid fa-volume-high text-amber-400'
+                : 'fa-solid fa-volume-xmark text-slate-500';
+            showToast(state.soundEnabled ? "Sound Enabled" : "Sound Muted", "info");
+        }
+
+        // ==========================================
+        // 3. TOASTS, MODALS & PASSWORD VERIFICATION
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            let bgClass = 'bg-slate-900 border-amber-400/50 text-white';
+            let iconHtml = '<i class="fa-solid fa-circle-info text-amber-400"></i>';
+
+            if (type === 'success') {
+                bgClass = 'bg-emerald-950/95 border-emerald-500 text-emerald-100';
+                iconHtml = '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
+            } else if (type === 'error') {
+                bgClass = 'bg-red-950/95 border-red-500 text-red-100';
+                iconHtml = '<i class="fa-solid fa-triangle-exclamation text-red-400"></i>';
+            }
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md text-xs sm:text-sm font-semibold transition-all duration-300 ${bgClass}`;
+            toast.innerHTML = `${iconHtml}<span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        let confirmCallback = null;
+        function showConfirm(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            confirmCallback = onConfirm;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        document.getElementById('confirmCancelBtn').onclick = () => {
+            document.getElementById('confirmModal').classList.add('hidden');
+            document.getElementById('confirmModal').classList.remove('flex');
+            confirmCallback = null;
+        };
+
+        document.getElementById('confirmOkBtn').onclick = () => {
+            document.getElementById('confirmModal').classList.add('hidden');
+            document.getElementById('confirmModal').classList.remove('flex');
+            if (confirmCallback) confirmCallback();
+            confirmCallback = null;
+        };
+
+        // Password Verification Modal Logic
+        let pendingPasswordAction = null;
+        let expectedPassword = '';
+
+        function openPasswordModal(title, subtitle, expectedPwd, onSuccess) {
+            document.getElementById('pwdModalTitle').textContent = title;
+            document.getElementById('pwdModalSubtitle').textContent = subtitle;
+            expectedPassword = expectedPwd;
+            pendingPasswordAction = onSuccess;
+
+            const input = document.getElementById('pwdModalInput');
+            input.value = '';
+            const modal = document.getElementById('passwordModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function closePasswordModal() {
+            const modal = document.getElementById('passwordModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingPasswordAction = null;
+        }
+
+        function submitPasswordModal() {
+            const entered = document.getElementById('pwdModalInput').value.trim();
+            if (entered === expectedPassword) {
+                const action = pendingPasswordAction;
+                closePasswordModal();
+                if (action) action();
+            } else {
+                showToast("Incorrect password! Please try again.", "error");
+                document.getElementById('pwdModalInput').value = '';
+                document.getElementById('pwdModalInput').focus();
+            }
+        }
+
+        document.getElementById('pwdModalInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') submitPasswordModal();
+        });
+
+        // Require Admin Password before running any Admin Kiran control
+        function requireAdmin(onAuthorized) {
+            if (isAdminUnlocked) {
+                onAuthorized();
+                return;
+            }
+            openPasswordModal(
+                "Enter Admin Password",
+                "Verify Admin identity to unlock Kiran's controls",
+                ADMIN_PASSWORD,
+                () => {
+                    isAdminUnlocked = true;
+                    currentRole = 'admin';
+                    renderAll();
+                    showToast("Admin Unlocked!", "success");
+                    if (onAuthorized) onAuthorized();
+                }
+            );
+        }
+
+        // Toggle Admin Lock/Unlock from Header
+        function toggleAdminLock() {
+            if (isAdminUnlocked) {
+                isAdminUnlocked = false;
+                if (currentRole === 'admin') currentRole = 'viewer';
+                renderAll();
+                showToast("Admin Locked.", "info");
+            } else {
+                requireAdmin(() => {});
+            }
+        }
+
+        // Switch Role (Captain Giri/Kartik/Sai)
+        function requestRoleSwitch(role) {
+            const cap = state.captains.find(c => c.id === role);
+            if (!cap) return;
+
+            if (unlockedCaptainsInSession[role]) {
+                currentRole = role;
+                renderAll();
+                showToast(`Logged in as Captain ${cap.name}`, "success");
+                return;
+            }
+
+            openPasswordModal(
+                "Enter Captain Password",
+                `Verify identity for Captain ${cap.name}`,
+                CAPTAIN_PASSWORDS[role],
+                () => {
+                    unlockedCaptainsInSession[role] = true;
+                    currentRole = role;
+                    renderAll();
+                    showToast(`Welcome Captain ${cap.name}! Bidding unlocked.`, "success");
+                }
+            );
+        }
+
+        // ==========================================
+        // 5. ADMIN SELECTION & CAPTAIN BIDDING FLOW
+        // ==========================================
+        let lastVoicePlayerId = null;
+        let teluguFemaleVoice = null;
+
+        function findTeluguFemaleVoice() {
+            if (!('speechSynthesis' in window)) return null;
+            const voices = window.speechSynthesis.getVoices() || [];
+            const teluguVoices = voices.filter(v => /^te(-|_)/i.test(v.lang) || /telugu/i.test(v.name));
+            // Prefer a female-sounding Telugu voice when the device/browser provides one.
+            return teluguVoices.find(v => /female|woman|heera|kalpana|lekha|swara|priya/i.test(v.name))
+                || teluguVoices[0]
+                || voices.find(v => /female|woman/i.test(v.name) && /^en/i.test(v.lang))
+                || null;
+        }
+
+        if ('speechSynthesis' in window) {
+            teluguFemaleVoice = findTeluguFemaleVoice();
+            window.speechSynthesis.onvoiceschanged = () => {
+                teluguFemaleVoice = findTeluguFemaleVoice();
+            };
+        }
+
+        function speakTeluguCommentary(message) {
+            if (!('speechSynthesis' in window) || !message) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(message);
+                teluguFemaleVoice = teluguFemaleVoice || findTeluguFemaleVoice();
+                if (teluguFemaleVoice) {
+                    utterance.voice = teluguFemaleVoice;
+                    utterance.lang = teluguFemaleVoice.lang || 'te-IN';
+                } else {
+                    utterance.lang = 'te-IN';
+                }
+                utterance.rate = 0.88;
+                utterance.pitch = 1.18;
+                utterance.volume = 1;
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                console.warn("Telugu voice commentary unavailable", e);
+            }
+        }
+
+        function announceAuctionPlayer(player) {
+            if (!player) return;
+            speakTeluguCommentary("ఇప్పుడు వేలం పాటకు వస్తున్న ఆటగాడు " + player.name + ". బేస్ ప్రైస్ " + player.basePrice + " రూపాయలు. కెప్టెన్లు బిడ్డింగ్ ప్రారంభించండి.");
+        }
+
+        function selectPlayerForAuction(playerId) {
+            requireAdmin(() => {
+                const player = state.players.find(p => p.id === playerId);
+                if (!player) return;
+
+                if (player.status === 'sold') {
+                    showToast(`${player.name} is already sold!`, "error");
+                    return;
+                }
+
+                state.activePlayerId = player.id;
+                state.currentBid = player.basePrice;
+                state.highestBidderId = null;
+                state.bidHistory = [];
+
+                saveState();
+                resetTimer(true);
+                renderAll();
+                showToast(`Kiran selected "${player.name}" (Base: ₹${player.basePrice})`, "info");
+            });
+        }
+
+        function drawRandomPlayer() {
+            requireAdmin(() => {
+                const available = state.players.filter(p => p.status === 'available' && p.id !== state.activePlayerId);
+                if (available.length === 0) {
+                    showToast("No more available players!", "error");
+                    return;
+                }
+                const randIdx = Math.floor(Math.random() * available.length);
+                selectPlayerForAuction(available[randIdx].id);
+            });
+        }
+
+        function drawNextSequentialPlayer() {
+            requireAdmin(() => {
+                const available = state.players.filter(p => p.status === 'available' && p.id !== state.activePlayerId);
+                if (available.length === 0) {
+                    showToast("No more available players!", "error");
+                    return;
+                }
+                selectPlayerForAuction(available[0].id);
+            });
+        }
+
+        // Verify captain password before executing bid (unless already unlocked in this session)
+        function handleCaptainBidClick(captainId, incrementAmount) {
+            if (!state.activePlayerId) {
+                showToast("Admin Kiran must select a player first!", "error");
+                return;
+            }
+
+            const cap = state.captains.find(c => c.id === captainId);
+            if (!cap) return;
+
+            // If logged in as a specific captain, restrict clicking other captains' buttons
+            if (['giri', 'kartik', 'sai'].includes(currentRole) && currentRole !== captainId) {
+                showToast(`You are logged in as ${currentRole.toUpperCase()}. Switch role to bid as ${cap.name}.`, "error");
+                return;
+            }
+
+            // Require captain password if not yet unlocked
+            if (!unlockedCaptainsInSession[captainId]) {
+                openPasswordModal(
+                    "Enter Captain Password",
+                    `Verify identity for Captain ${cap.name} to place bid`,
+                    CAPTAIN_PASSWORDS[captainId],
+                    () => {
+                        unlockedCaptainsInSession[captainId] = true;
+                        executeBid(captainId, incrementAmount);
+                    }
+                );
+            } else {
+                executeBid(captainId, incrementAmount);
+            }
+        }
+
+        function executeBid(captainId, incrementAmount) {
+            const captain = state.captains.find(c => c.id === captainId);
+            const player = state.players.find(p => p.id === state.activePlayerId);
+            if (!captain || !player) return;
+
+            let newBid = 0;
+            if (state.highestBidderId === null) {
+                newBid = state.currentBid + incrementAmount;
+            } else {
+                if (incrementAmount === 0) {
+                    showToast("Opening bid already placed! Choose +₹10, +₹20, +₹50, or +₹100.", "error");
+                    return;
+                }
+                newBid = state.currentBid + incrementAmount;
+            }
+
+            if (newBid > captain.purse) {
+                showToast(`Insufficient purse! Captain ${captain.name} has only ₹${captain.purse} left.`, "error");
+                return;
+            }
+
+            state.currentBid = newBid;
+            state.highestBidderId = captain.id;
+            state.bidHistory.unshift({
+                captainName: captain.name,
+                amount: newBid
+            });
+
+            speakTeluguCommentary("కెప్టెన్ " + captain.name + " " + newBid + " రూపాయలకు బిడ్ చేశారు. ఇంకెవరైనా ఎక్కువ బిడ్ చేస్తారా?");
+            playSound('bid');
+            if (document.getElementById('autoResetTimerCheckbox').checked) {
+                resetTimer(true);
+            } else if (!isTimerRunning) {
+                startTimer(false);
+            }
+
+            saveState();
+            renderAll();
+        }
+
+        function handleCustomBid(captainId) {
+            const input = document.getElementById('customBidInput');
+            const val = parseInt(input.value, 10);
+            if (isNaN(val) || val < 0) {
+                showToast("Enter a valid bid amount!", "error");
+                return;
+            }
+
+            const cap = state.captains.find(c => c.id === captainId);
+            if (!cap) return;
+
+            if (state.highestBidderId === null && val < state.currentBid) {
+                showToast(`Bid must be at least Base Price (₹${state.currentBid})`, "error");
+                return;
+            }
+            if (state.highestBidderId !== null && val <= state.currentBid) {
+                showToast(`New bid must be higher than ₹${state.currentBid}`, "error");
+                return;
+            }
+            if (val > cap.purse) {
+                showToast(`Insufficient purse! ${cap.name} has ₹${cap.purse}.`, "error");
+                return;
+            }
+
+            const applyCustom = () => {
+                state.currentBid = val;
+                state.highestBidderId = cap.id;
+                state.bidHistory.unshift({ captainName: cap.name, amount: val });
+                input.value = '';
+                speakTeluguCommentary("కెప్టెన్ " + cap.name + " " + val + " రూపాయలకు బిడ్ చేశారు. ఇంకెవరైనా ఎక్కువ బిడ్ చేస్తారా?");
+                playSound('bid');
+                if (document.getElementById('autoResetTimerCheckbox').checked) resetTimer(true);
+                saveState();
+                renderAll();
+            };
+
+            if (!unlockedCaptainsInSession[captainId]) {
+                openPasswordModal(
+                    "Enter Captain Password",
+                    `Verify identity for Captain ${cap.name} to bid ₹${val}`,
+                    CAPTAIN_PASSWORDS[captainId],
+                    () => {
+                        unlockedCaptainsInSession[captainId] = true;
+                        applyCustom();
+                    }
+                );
+            } else {
+                applyCustom();
+            }
+        }
+
+        // Mark Sold -> Automatically adds player to winning Captain's squad list
+        function markPlayerSold() {
+            requireAdmin(() => {
+                if (!state.activePlayerId) return;
+                if (!state.highestBidderId) {
+                    showToast("No captain has bid yet! Click a captain's bid button first.", "error");
+                    return;
+                }
+
+                const player = state.players.find(p => p.id === state.activePlayerId);
+                const captain = state.captains.find(c => c.id === state.highestBidderId);
+                if (!player || !captain) return;
+
+                captain.purse -= state.currentBid;
+                player.status = 'sold';
+                player.soldTo = captain.id;
+                player.soldPrice = state.currentBid;
+
+                speakTeluguCommentary("సోల్డ్! " + player.name + " కెప్టెన్ " + captain.name + " జట్టుకు " + state.currentBid + " రూపాయలకు అమ్ముడయ్యారు. శుభాకాంక్షలు!");
+                playSound('sold');
+                pauseTimer(false);
+                showToast(`🔨 SOLD! ${player.name} added to Captain ${captain.name}'s squad for ₹${state.currentBid}!`, "success");
+
+                state.activePlayerId = null;
+                state.currentBid = 0;
+                state.highestBidderId = null;
+                state.bidHistory = [];
+
+                saveState();
+                renderAll();
+            });
+        }
+
+        function markPlayerUnsold() {
+            requireAdmin(() => {
+                if (!state.activePlayerId) return;
+                const player = state.players.find(p => p.id === state.activePlayerId);
+                if (!player) return;
+
+                player.status = 'unsold';
+                player.soldTo = null;
+                player.soldPrice = 0;
+
+                speakTeluguCommentary(player.name + " అమ్ముడుపోలేదు. ఈ ఆటగాడు అన్ సోల్డ్.");
+                playSound('unsold');
+                pauseTimer(false);
+                showToast(`${player.name} marked UNSOLD (Can re-auction at ₹0 later).`, "info");
+
+                state.activePlayerId = null;
+                state.currentBid = 0;
+                state.highestBidderId = null;
+                state.bidHistory = [];
+
+                saveState();
+                renderAll();
+            });
+        }
+
+        function undoPlayerSale(playerId) {
+            requireAdmin(() => {
+                const player = state.players.find(p => p.id === playerId);
+                if (!player || player.status !== 'sold') return;
+
+                const captain = state.captains.find(c => c.id === player.soldTo);
+                if (captain) captain.purse += player.soldPrice;
+
+                player.status = 'available';
+                player.soldTo = null;
+                player.soldPrice = 0;
+
+                saveState();
+                renderAll();
+                showToast(`Removed ${player.name} from squad & refunded purse.`, "info");
+            });
+        }
+
+        // ==========================================
+        // 6. PLAYER POOL MANAGEMENT
+        // ==========================================
+        function updatePlayerBasePrice(playerId, newPrice) {
+            requireAdmin(() => {
+                const player = state.players.find(p => p.id === playerId);
+                if (!player) return;
+                player.basePrice = parseInt(newPrice, 10);
+
+                if (state.activePlayerId === playerId && state.highestBidderId === null) {
+                    state.currentBid = player.basePrice;
+                }
+                saveState();
+                renderAll();
+            });
+        }
+
+        function setPlayerFilter(tab) {
+            state.filterTab = tab;
+            saveState();
+            renderPlayerList();
+        }
+
+        function toggleAddPlayerForm() {
+            requireAdmin(() => {
+                const form = document.getElementById('addPlayerForm');
+                form.classList.toggle('hidden');
+                if (!form.classList.contains('hidden')) {
+                    document.getElementById('newPlayerName').focus();
+                }
+            });
+        }
+
+        function addNewPlayer() {
+            requireAdmin(() => {
+                const nameInput = document.getElementById('newPlayerName');
+                const priceSelect = document.getElementById('newPlayerBasePrice');
+                const name = nameInput.value.trim();
+                if (!name) {
+                    showToast("Enter player name first.", "error");
+                    nameInput.focus();
+                    return;
+                }
+
+                const duplicate = state.players.some(p => p.name.toLowerCase() === name.toLowerCase());
+                if (duplicate) {
+                    showToast(`"${name}" is already in the list!`, "error");
+                    return;
+                }
+
+                const maxNum = state.players.reduce((max, p) => Math.max(max, p.watchNum || 0), 0);
+                const newWatchNum = maxNum + 1;
+
+                state.players.unshift({
+                    id: 'p_' + Date.now(),
+                    watchNum: newWatchNum,
+                    name: name,
+                    basePrice: parseInt(priceSelect.value, 10) || 0,
+                    status: 'available',
+                    soldTo: null,
+                    soldPrice: 0
+                });
+                nameInput.value = '';
+                state.filterTab = 'available';
+                saveState();
+                renderAll();
+                showToast(`Added #${newWatchNum} "${name}" to Watching List!`, "success");
+            });
+        }
+
+        function removePlayer(playerId) {
+            requireAdmin(() => {
+                const player = state.players.find(p => p.id === playerId);
+                if (!player) return;
+
+                showConfirm("Delete Player", `Remove "${player.name}" from the tournament?`, () => {
+                    if (player.status === 'sold' && player.soldTo) {
+                        const cap = state.captains.find(c => c.id === player.soldTo);
+                        if (cap) cap.purse += player.soldPrice;
+                    }
+                    if (state.activePlayerId === playerId) {
+                        state.activePlayerId = null;
+                        pauseTimer(false);
+                    }
+                    state.players = state.players.filter(p => p.id !== playerId);
+                    saveState();
+                    renderAll();
+                    showToast(`Removed "${player.name}".`, "info");
+                });
+            });
+        }
+
+        function moveUnsoldToAvailableAtZero() {
+            requireAdmin(() => {
+                const unsold = state.players.filter(p => p.status === 'unsold');
+                unsold.forEach(p => {
+                    p.status = 'available';
+                    p.basePrice = 0;
+                });
+                state.filterTab = 'available';
+                saveState();
+                renderAll();
+                showToast(`${unsold.length} Unsold players moved to Watching List at ₹0 Base Price!`, "success");
+            });
+        }
+
+        function promptResetAuction() {
+            requireAdmin(() => {
+                showConfirm(
+                    "Reset Entire Auction?",
+                    "This will reset all purses back to ₹1,000 for Giri, Kartik, and Sai and move all 42 players back to Watching List.",
+                    () => {
+                        pauseTimer(true);
+                        timeLeft = 60;
+                        state = {
+                            captains: JSON.parse(JSON.stringify(INITIAL_CAPTAINS)),
+                            players: createDefaultPlayers(),
+                            activePlayerId: null,
+                            currentBid: 0,
+                            highestBidderId: null,
+                            bidHistory: [],
+                            filterTab: 'available',
+                            soundEnabled: state.soundEnabled,
+                            timerEndTime: null,
+                            timerRemaining: 60,
+                            timerRunning: false
+                        };
+                        saveState();
+                        renderAll();
+                        showToast("Auction reset to start!", "success");
+                    }
+                );
+            });
+        }
+
+        // ==========================================
+        // 7. DIRECT WHATSAPP LINK OPENERS (wa.me) & COPY FALLBACK
+        // ==========================================
+        function buildAllTeamsSummaryText() {
+            let text = `🏏 *MEGA PLAYERS AUCTION - CRICKET TOURNAMENT* 🏆\n`;
+            text += `💰 *Total Prize:* ₹3,000 | *Team Purse:* ₹1,000\n`;
+            text += `━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+
+            state.captains.forEach(cap => {
+                const squad = state.players.filter(p => p.status === 'sold' && p.soldTo === cap.id);
+                const spent = cap.initialPurse - cap.purse;
+                text += `👑 *CAPTAIN ${cap.name}* (${squad.length} Players)\n`;
+                text += `💵 Spent: ₹${spent} | Balance: ₹${cap.purse}\n`;
+                if (squad.length === 0) {
+                    text += `   _No players bought yet_\n`;
+                } else {
+                    squad.forEach((p, idx) => {
+                        text += `   ${idx + 1}. ${p.name} — ₹${p.soldPrice}\n`;
+                    });
+                }
+                text += `\n`;
+            });
+
+            const unsold = state.players.filter(p => p.status === 'unsold');
+            if (unsold.length > 0) {
+                text += `⚠️ *Unsold Players (${unsold.length}):* ${unsold.map(p => p.name).join(', ')}\n`;
+            }
+            return text;
+        }
+
+        function copySummaryToClipboard() {
+            const text = buildAllTeamsSummaryText();
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast("Teams summary copied! Paste in WhatsApp.", "success");
+            } catch (e) {
+                showToast("Could not copy automatically.", "error");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function launchWhatsApp(text) {
+            const encodedText = encodeURIComponent(text);
+            const waUrl = `https://wa.me/?text=${encodedText}`;
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        function openWhatsAppAllTeams() {
+            launchWhatsApp(buildAllTeamsSummaryText());
+        }
+
+        function openWhatsAppSingleTeam(captainId) {
+            const cap = state.captains.find(c => c.id === captainId);
+            if (!cap) return;
+            const squad = state.players.filter(p => p.status === 'sold' && p.soldTo === cap.id);
+            const spent = cap.initialPurse - cap.purse;
+
+            let text = `🏏 *TEAM ${cap.name} - PLAYERS LIST* 👑\n`;
+            text += `💵 Spent: ₹${spent} | Remaining Purse: ₹${cap.purse}\n`;
+            text += `━━━━━━━━━━━━━━━━━━━━━━\n`;
+            if (squad.length === 0) {
+                text += `_No players bought yet_\n`;
+            } else {
+                squad.forEach((p, idx) => {
+                    text += `${idx + 1}. ${p.name} — ₹${p.soldPrice}\n`;
+                });
+            }
+            launchWhatsApp(text);
+        }
+
+        function openWhatsAppLiveUpdate() {
+            const activePlayer = state.players.find(p => p.id === state.activePlayerId);
+            const highestBidder = state.captains.find(c => c.id === state.highestBidderId);
+
+            let text = `🔴 *LIVE PLAYERS AUCTION UPDATE* 🏏\n`;
+            if (activePlayer) {
+                text += `🎯 *Current Player:* ${activePlayer.name}\n`;
+                text += `💰 *Base Price:* ₹${activePlayer.basePrice}\n`;
+                text += `🔥 *Current Bid:* ₹${state.currentBid} ${highestBidder ? `(Captain ${highestBidder.name})` : '(No bids yet)'}\n\n`;
+            } else {
+                text += `⏳ Waiting for next player selection by Admin Kiran...\n\n`;
+            }
+
+            text += `📊 *Remaining Purse:*\n`;
+            state.captains.forEach(c => {
+                const count = state.players.filter(p => p.status === 'sold' && p.soldTo === c.id).length;
+                text += `• *${c.name}:* ₹${c.purse} (${count} players)\n`;
+            });
+
+            launchWhatsApp(text);
+        }
+
+        // ==========================================
+        // 8. UI RENDERING
+        // ==========================================
+        function updateRoleHeaderUI() {
+            const badge = document.getElementById('currentRoleBadge');
+            const adminBtn = document.getElementById('adminLockToggleBtn');
+            const roles = ['giri', 'kartik', 'sai'];
+
+            if (adminBtn) {
+                if (isAdminUnlocked) {
+                    adminBtn.className = "px-2.5 py-1 rounded-lg text-xs font-black bg-amber-400 text-slate-950 shadow transition";
+                    adminBtn.innerHTML = `<i class="fa-solid fa-lock-open mr-1"></i>Admin Unlocked`;
+                } else {
+                    adminBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-amber-900/50 text-amber-300 border border-amber-500/40 transition";
+                    adminBtn.innerHTML = `<i class="fa-solid fa-lock mr-1"></i>Admin Locked`;
+                }
+            }
+
+            roles.forEach(r => {
+                const btn = document.getElementById(`roleBtn_${r}`);
+                const cap = state.captains.find(c => c.id === r);
+                const capLabel = cap ? cap.name.charAt(0) + cap.name.slice(1).toLowerCase() : r;
+                if (!btn) return;
+                if (currentRole === r) {
+                    btn.className = "px-2.5 py-1 rounded-lg text-xs font-black bg-amber-400 text-slate-950 shadow transition";
+                    btn.innerHTML = `<i class="fa-solid fa-lock-open mr-1"></i>${capLabel} Active`;
+                } else if (unlockedCaptainsInSession[r]) {
+                    btn.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 transition";
+                    btn.innerHTML = `<i class="fa-solid fa-lock-open mr-1"></i>${capLabel} Unlocked`;
+                } else {
+                    btn.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition";
+                    btn.innerHTML = `<i class="fa-solid fa-key mr-1"></i>Unlock ${capLabel}`;
+                }
+            });
+
+            if (['giri', 'kartik', 'sai'].includes(currentRole)) {
+                const cap = state.captains.find(c => c.id === currentRole);
+                badge.textContent = `Captain ${cap ? cap.name : ''} Logged In`;
+            } else if (isAdminUnlocked) {
+                badge.textContent = "Admin Unlocked";
+            } else {
+                badge.textContent = "Viewer Mode (Admin Locked)";
+            }
+        }
+
+        function renderCaptainsCards() {
+            const container = document.getElementById('captainsCardsContainer');
+            container.innerHTML = state.captains.map(cap => {
+                const squad = state.players.filter(p => p.status === 'sold' && p.soldTo === cap.id);
+                const isHighest = state.highestBidderId === cap.id;
+                const percentLeft = Math.max(0, Math.min(100, (cap.purse / cap.initialPurse) * 100));
+                const isUnlocked = unlockedCaptainsInSession[cap.id];
+
+                return `
+                    <div class="card-glass rounded-2xl p-4 border ${isHighest ? 'border-amber-400 ring-2 ring-amber-400/50' : cap.borderAccent} transition-all relative">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md border ${cap.badgeBg}">
+                                        ${cap.teamTitle}
+                                    </span>
+                                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-400 font-bold" title="${isUnlocked ? 'Unlocked' : 'Locked'}">
+                                        ${isUnlocked ? '<i class="fa-solid fa-lock-open text-emerald-400"></i> Unlocked' : '<i class="fa-solid fa-lock text-amber-400"></i> Locked'}
+                                    </span>
+                                </div>
+                                <h2 class="text-2xl font-black text-white mt-1.5 flex items-center gap-2">
+                                    <span>${cap.name}</span>
+                                    ${isHighest ? '<span class="text-[10px] bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full font-black animate-pulse">TOP BID</span>' : ''}
+                                </h2>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] text-slate-400 font-bold block">PURSE LEFT</span>
+                                <span class="text-2xl sm:text-3xl font-black text-amber-400">₹${cap.purse}</span>
+                            </div>
+                        </div>
+
+                        <div class="w-full h-2 bg-slate-950 rounded-full mt-3 overflow-hidden">
+                            <div class="h-full bg-gradient-to-r ${cap.gradient} transition-all duration-500" style="width: ${percentLeft}%"></div>
+                        </div>
+
+                        <div class="flex items-center justify-between mt-2.5 text-xs text-slate-400 font-semibold">
+                            <span>Bought: <strong class="text-white">${squad.length} Players</strong></span>
+                            <span>Spent: <strong class="text-slate-200">₹${cap.initialPurse - cap.purse}</strong> / ₹1,000</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderActiveStage() {
+            const container = document.getElementById('activeStageContent');
+            const activePlayer = state.players.find(p => p.id === state.activePlayerId);
+
+            if (!activePlayer) {
+                const availCount = state.players.filter(p => p.status === 'available').length;
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 bg-slate-950/60 rounded-2xl border border-dashed border-slate-700">
+                        <div class="w-14 h-14 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto mb-3 text-amber-400 text-xl">
+                            <i class="fa-solid fa-gavel"></i>
+                        </div>
+                        <h3 class="text-lg font-black text-white">Waiting for Admin Kiran to Select Player</h3>
+                        <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto mt-1">
+                            Kiran can click <strong class="text-amber-400">"Random Player"</strong> or click <strong class="text-amber-400">"Select"</strong> on any player in the list to start the 1-minute auction!
+                        </p>
+                        <p class="text-xs text-slate-500 mt-2">Available Players Left: <strong class="text-slate-300">${availCount}</strong></p>
+                    </div>
+                `;
+                return;
+            }
+
+            const highestBidder = state.captains.find(c => c.id === state.highestBidderId);
+
+            container.innerHTML = `
+                <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 border border-amber-400/40 rounded-2xl p-4 sm:p-5 shadow-xl">
+                    <!-- Player Name & Current Bid -->
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                <i class="fa-solid fa-cricket-bat-ball"></i> LIVE ON STAGE
+                            </span>
+                            <h2 class="text-2xl sm:text-4xl font-black text-white mt-2 tracking-tight capitalize">
+                                ${activePlayer.name}
+                            </h2>
+                            <div class="flex items-center gap-2 mt-1.5 text-xs text-slate-300">
+                                <span>Base Price: <strong class="text-amber-400">₹${activePlayer.basePrice}</strong></span>
+                                <span>•</span>
+                                <label class="inline-flex items-center gap-1 text-slate-400">
+                                    Edit Base:
+                                    <select onchange="updatePlayerBasePrice('${activePlayer.id}', this.value)" class="bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-amber-300 font-bold">
+                                        ${[0, 50, 100, 200, 300, 500].map(val => `<option value="${val}" ${activePlayer.basePrice === val ? 'selected' : ''}>₹${val}</option>`).join('')}
+                                    </select>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-950 border border-amber-400/40 rounded-2xl px-4 py-2.5 text-right min-w-[155px]">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                                ${highestBidder ? 'HIGHEST BID' : 'BASE PRICE'}
+                            </span>
+                            <span class="text-3xl sm:text-4xl font-black text-amber-400 block">
+                                ₹${state.currentBid}
+                            </span>
+                            <span class="text-xs font-extrabold mt-0.5 block ${highestBidder ? 'text-emerald-400' : 'text-slate-500'}">
+                                ${highestBidder ? `👑 Captain ${highestBidder.name}` : 'No bids yet'}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 3 Captains Password-Protected Bidding Buttons -->
+                    <div class="mt-5 pt-4 border-t border-slate-800">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">
+                                Captains Bidding Panel:
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            ${state.captains.map(cap => {
+                                const isFirstBid = state.highestBidderId === null;
+                                const canAffordBase = cap.purse >= state.currentBid;
+                                const canAfford10 = cap.purse >= (state.currentBid + 10);
+                                const canAfford20 = cap.purse >= (state.currentBid + 20);
+                                const canAfford50 = cap.purse >= (state.currentBid + 50);
+                                const canAfford100 = cap.purse >= (state.currentBid + 100);
+                                const isLockedForOtherRole = (['giri', 'kartik', 'sai'].includes(currentRole) && currentRole !== cap.id);
+
+                                return `
+                                    <div class="bg-slate-950/95 border ${state.highestBidderId === cap.id ? 'border-amber-400' : 'border-slate-800'} rounded-xl p-3 ${isLockedForOtherRole ? 'opacity-45' : ''}">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="font-black text-sm text-white flex items-center gap-1">
+                                                ${cap.name}
+                                            </span>
+                                            <span class="text-xs font-bold text-amber-400">₹${cap.purse}</span>
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-1.5">
+                                            ${isFirstBid ? `
+                                                <button onclick="handleCaptainBidClick('${cap.id}', 0)" ${!canAffordBase || isLockedForOtherRole ? 'disabled' : ''} class="col-span-2 py-2 px-2 rounded-lg font-black text-xs ${canAffordBase && !isLockedForOtherRole ? cap.btnClass : 'bg-slate-800 text-slate-600 cursor-not-allowed'} transition">
+                                                    Bid Base ₹${state.currentBid}
+                                                </button>
+                                            ` : `
+                                                <button onclick="handleCaptainBidClick('${cap.id}', 10)" ${!canAfford10 || isLockedForOtherRole ? 'disabled' : ''} class="col-span-2 py-2 px-2 rounded-lg font-black text-xs ${canAfford10 && !isLockedForOtherRole ? cap.btnClass : 'bg-slate-800 text-slate-600 cursor-not-allowed'} transition">
+                                                    +₹10 (₹${state.currentBid + 10})
+                                                </button>
+                                            `}
+                                            <button onclick="handleCaptainBidClick('${cap.id}', 20)" ${!canAfford20 || isLockedForOtherRole ? 'disabled' : ''} class="py-1.5 px-2 rounded-lg font-bold text-xs ${canAfford20 && !isLockedForOtherRole ? 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-700' : 'bg-slate-900 text-slate-600 cursor-not-allowed'} transition">
+                                                +₹20
+                                            </button>
+                                            <button onclick="handleCaptainBidClick('${cap.id}', 50)" ${!canAfford50 || isLockedForOtherRole ? 'disabled' : ''} class="py-1.5 px-2 rounded-lg font-bold text-xs ${canAfford50 && !isLockedForOtherRole ? 'bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700' : 'bg-slate-900 text-slate-600 cursor-not-allowed'} transition">
+                                                +₹50
+                                            </button>
+                                            <button onclick="handleCaptainBidClick('${cap.id}', 100)" ${!canAfford100 || isLockedForOtherRole ? 'disabled' : ''} class="col-span-2 py-1.5 px-2 rounded-lg font-bold text-xs ${canAfford100 && !isLockedForOtherRole ? 'bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700' : 'bg-slate-900 text-slate-600 cursor-not-allowed'} transition">
+                                                +₹100
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Custom Direct Bid -->
+                        <div class="mt-3 flex flex-wrap items-center gap-2 bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-xs font-bold text-slate-400">Direct Bid ₹:</span>
+                            <input type="number" id="customBidInput" min="0" max="1000" step="10" placeholder="e.g. 150" class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-bold focus:outline-none focus:border-amber-400">
+                            <div class="flex gap-1.5 flex-wrap">
+                                ${state.captains.map(cap => `
+                                    <button onclick="handleCustomBid('${cap.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
+                                        ${cap.name}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Kiran Finalize Buttons: SOLD (Adds to Captain's Squad) / UNSOLD -->
+                    <div class="mt-5 pt-4 border-t border-slate-800 grid grid-cols-2 gap-3">
+                        <button onclick="markPlayerSold()" class="py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-green-500 hover:from-emerald-500 hover:to-green-400 text-white font-black text-sm sm:text-base shadow-lg shadow-emerald-950 flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-gavel"></i>
+                            <span>SOLD! ${highestBidder ? `to ${highestBidder.name} (₹${state.currentBid})` : ''}</span>
+                        </button>
+                        <button onclick="markPlayerUnsold()" class="py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-red-900/80 border border-slate-700 hover:border-red-500/50 text-slate-200 hover:text-red-200 font-black text-sm sm:text-base flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-ban"></i>
+                            <span>UNSOLD</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPlayerList() {
+            const searchQuery = document.getElementById('playerSearchInput').value.toLowerCase().trim();
+            const container = document.getElementById('playerListContainer');
+
+            const availableCount = state.players.filter(p => p.status === 'available').length;
+            const unsoldCount = state.players.filter(p => p.status === 'unsold').length;
+            const soldCount = state.players.filter(p => p.status === 'sold').length;
+            const allCount = state.players.length;
+
+            document.getElementById('totalPlayersCount').textContent = allCount;
+            document.getElementById('countAvailable').textContent = availableCount;
+            document.getElementById('countAll').textContent = allCount;
+            document.getElementById('countUnsold').textContent = unsoldCount;
+            document.getElementById('countSold').textContent = soldCount;
+
+            ['available', 'all', 'unsold', 'sold'].forEach(tab => {
+                const btn = document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1));
+                if (!btn) return;
+                btn.className = state.filterTab === tab
+                    ? "py-1.5 px-1.5 rounded-lg text-[11px] font-black bg-amber-500 text-slate-950 transition"
+                    : "py-1.5 px-1.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition";
+            });
+
+            const unsoldBanner = document.getElementById('unsoldActionBanner');
+            if (state.filterTab === 'unsold' && unsoldCount > 0) {
+                unsoldBanner.classList.remove('hidden');
+            } else {
+                unsoldBanner.classList.add('hidden');
+            }
+
+            const filtered = state.players.filter(p => {
+                const matchesTab = state.filterTab === 'all' ? true : p.status === state.filterTab;
+                const wNumStr = `#${p.watchNum || ''}`;
+                return matchesTab && (p.name.toLowerCase().includes(searchQuery) || wNumStr.includes(searchQuery));
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-slate-500 text-xs">No players in "${state.filterTab.toUpperCase()}" list.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map((player, idx) => {
+                const isOnStage = state.activePlayerId === player.id;
+                const soldCap = player.soldTo ? state.captains.find(c => c.id === player.soldTo) : null;
+                const displayNumber = player.watchNum || (idx + 1);
+
+                return `
+                    <div class="p-2.5 rounded-xl bg-slate-900/95 border ${isOnStage ? 'border-amber-400 bg-amber-950/20' : 'border-slate-800 hover:border-slate-700'} flex items-center justify-between gap-2 transition">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[11px] font-black text-amber-300">#${displayNumber}</span>
+                                <span class="font-bold text-sm text-white truncate capitalize">${player.name}</span>\n                                <span class="text-[9px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-500/30">${player.category || "PLAYER"}</span>
+                                ${isOnStage ? '<span class="text-[10px] bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded font-black">ON STAGE</span>' : ''}
+                            </div>
+                            ${player.status === 'sold' && soldCap ? `
+                                <p class="text-[11px] text-emerald-400 font-bold mt-0.5">
+                                    Bought by ${soldCap.name} • ₹${player.soldPrice}
+                                </p>
+                            ` : `
+                                <div class="flex items-center gap-1.5 mt-1">
+                                    <span class="text-[11px] text-slate-400">Base:</span>
+                                    <select onchange="updatePlayerBasePrice('${player.id}', this.value)" class="bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 text-[11px] font-bold text-amber-400">
+                                        ${[0, 50, 100, 200, 300, 500].map(val => `<option value="${val}" ${player.basePrice === val ? 'selected' : ''}>₹${val}</option>`).join('')}
+                                    </select>
+                                </div>
+                            `}
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            ${player.status !== 'sold' ? `
+                                <button onclick="selectPlayerForAuction('${player.id}')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition">
+                                    Select
+                                </button>
+                            ` : `
+                                <button onclick="undoPlayerSale('${player.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-900/70 text-slate-300 hover:text-red-200 text-xs font-bold transition">
+                                    Undo
+                                </button>
+                            `}
+                            <button onclick="removePlayer('${player.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-slate-800 transition" title="Delete">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderSquadsGrid() {
+            const container = document.getElementById('squadsGridContainer');
+            container.innerHTML = state.captains.map(cap => {
+                const squad = state.players.filter(p => p.status === 'sold' && p.soldTo === cap.id);
+
+                return `
+                    <div class="card-glass rounded-2xl p-4 border ${cap.borderAccent} flex flex-col">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                            <div>
+                                <h3 class="font-black text-base text-white">TEAM ${cap.name}</h3>
+                                <p class="text-xs text-slate-400">Bought: <strong class="text-amber-400">${squad.length} Players</strong> • Purse Left: <strong class="text-white">₹${cap.purse}</strong></p>
+                            </div>
+                            <button onclick="openWhatsAppSingleTeam('${cap.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 text-xs font-bold flex items-center gap-1 transition" title="Share ${cap.name}'s Team on WhatsApp">
+                                <i class="fa-brands fa-whatsapp"></i> Share
+                            </button>
+                        </div>
+
+                        <div class="mt-3 flex-1 space-y-2">
+                            ${squad.length === 0 ? `
+                                <p class="text-xs text-slate-500 italic py-6 text-center">No players bought yet.</p>
+                            ` : squad.map((p, i) => `
+                                <div class="flex items-center justify-between bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="text-xs font-bold text-slate-500">${i + 1}.</span>
+                                        <span class="text-sm font-bold text-slate-100 truncate capitalize">${p.name}</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs font-black text-emerald-400">₹${p.soldPrice}</span>
+                                        <button onclick="undoPlayerSale('${p.id}')" class="text-slate-500 hover:text-red-400 text-xs transition" title="Undo Sale">
+                                            <i class="fa-solid fa-rotate-left"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAll() {
+            const adminPlayerPanel = document.getElementById('adminPlayerPanel');
+            if (adminPlayerPanel) {
+                adminPlayerPanel.classList.toggle('hidden', !isAdminUnlocked);
+            }
+            updateRoleHeaderUI();
+            renderCaptainsCards();
+            renderActiveStage();
+            renderPlayerList();
+            renderSquadsGrid();
+            renderWatchingCountAndList();
+            updateTimerDisplay();
+        }
+
+        window.onload = function() {
+            loadState();
+            renderAll();
+            updateConnectionStatus('Offline / Local Only • Saved on this device', false);
+            if (wsServerUrl) {
+                const wsField = document.getElementById('wsServerUrlInput');
+                if (wsField) wsField.value = wsServerUrl;
+                connectWebSocket();
+            }
+        };
+    </script>
+</body>
+</html>
